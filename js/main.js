@@ -2,7 +2,15 @@ const root = document.documentElement;
 const navToggle = document.getElementById('navToggle');
 const navMenu = document.getElementById('navMenu');
 const themeToggle = document.querySelector('[data-theme-toggle]');
-let currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const savedTheme = (() => {
+  try {
+    const t = localStorage.getItem('pd-theme');
+    return t === 'dark' || t === 'light' ? t : null;
+  } catch (e) {
+    return null;
+  }
+})();
+let currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 const updateThemeIcon = () => {
   if (!themeToggle) return;
@@ -19,6 +27,9 @@ if (themeToggle) {
   themeToggle.addEventListener('click', () => {
     currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', currentTheme);
+    try {
+      localStorage.setItem('pd-theme', currentTheme);
+    } catch (e) {}
     updateThemeIcon();
   });
 }
